@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 精品花卉盛開實驗室 & 植物學挑戰 | Botanical 3D Lab</title>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=autorenew,check_circle,close,eco,emoji_events,info,local_florist,play_arrow,potted_plant,psychiatry,quiz,water_drop,wb_sunny"
+  />
+  <style>
+    :root {
+      --navy: #0f233a;
+      --navy-deep: #07101c;
+      --gold: #c29b38;
+      --gold-light: #ebd082;
+      --green: #1b4d3e;
+      --green-bright: #10b981;
+      --glass: rgba(11, 24, 42, 0.82);
+      --glass-border: rgba(235, 208, 130, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e3b5c 0%, #0f233a 58%, #060e18 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* 頂部標題與控制按鈕 */
+    .top-header {
+      position: fixed;
+      top: 1.25rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      pointer-events: auto;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .title-box {
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .title-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(194, 155, 56, 0.28), rgba(27, 77, 62, 0.4));
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+    }
+
+    .title-box h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+    }
+
+    .title-box p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.5rem;
+    }
+
+    /* 左側：花卉百科與種植養護指南 */
+    .info-sidebar {
+      position: fixed;
+      top: 6.2rem;
+      left: 1.25rem;
+      width: 310px;
+      max-height: calc(100vh - 16.5rem);
+      overflow-y: auto;
+      z-index: 9;
+      padding: 1.25rem;
+    }
+
+    .info-sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .info-sidebar::-webkit-scrollbar-thumb {
+      background: rgba(194, 155, 56, 0.4);
+      border-radius: 4px;
+    }
+
+    .species-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .species-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      background: rgba(194, 155, 56, 0.18);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .species-header h2 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .species-latin {
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .species-intro {
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .care-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+
+    .care-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .care-item .material-symbols-outlined {
+      color: var(--gold);
+      font-size: 20px;
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .care-item-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 0.15rem;
+    }
+
+    .care-item-text {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    /* 右側 3D 器官構造點擊詳解卡 */
+    .anatomy-card {
+      position: fixed;
+      top: 6.2rem;
+      right: 1.25rem;
+      width: 320px;
+      max-width: calc(100vw - 2.5rem);
+      z-index: 10;
+      padding: 1.25rem;
+      border-color: var(--gold);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .anatomy-card.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    .anatomy-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .anatomy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(27, 77, 62, 0.68);
+      border: 1px solid #34d399;
+      color: #a7f3d0;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      padding: 0.15rem;
+    }
+
+    .close-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .part-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.2rem;
+    }
+
+    .part-sub {
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .part-desc {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--text-main);
+      margin-bottom: 0.85rem;
+    }
+
+    .part-tip-box {
+      background: rgba(194, 155, 56, 0.14);
+      border-left: 3px solid var(--gold);
+      padding: 0.6rem 0.75rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--gold-light);
+    }
+
+    /* 互動挑戰遊戲 HUD 面板（點擊「植物學尋寶挑戰」時顯示） */
+    .quiz-hud {
+      position: fixed;
+      top: 6.2rem;
+      right: 1.25rem;
+      width: 340px;
+      max-width: calc(100vw - 2.5rem);
+      z-index: 12;
+      padding: 1.35rem;
+      border: 1.5px solid var(--gold-light);
+      background: rgba(10, 22, 38, 0.92);
+      display: none;
+    }
+
+    .quiz-hud.active {
+      display: block;
+    }
+
+    .quiz-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .quiz-stats span strong {
+      color: var(--gold-light);
+      font-size: 1.1rem;
+    }
+
+    .quiz-prompt-label {
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+    }
+
+    .quiz-question {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #ffffff;
+      margin-bottom: 0.9rem;
+    }
+
+    .quiz-feedback {
+      min-height: 2.4rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .quiz-feedback.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #34d399;
+      color: #a7f3d0;
+    }
+
+    .quiz-feedback.wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid #fb7185;
+      color: #fecdd3;
+    }
+
+    /* 遊戲通關 SVG 打勾動畫彈窗 */
+    .victory-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(7, 16, 28, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .victory-modal.active {
+      display: flex;
+    }
+
+    .victory-card {
+      background: #ffffff;
+      color: var(--navy);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 2.25rem 2rem;
+      text-align: center;
+      border-top: 5px solid var(--gold);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .win-svg {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 1rem;
+      display: block;
+    }
+
+    .win-circle,
+    .win-check {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .win-circle {
+      stroke-dasharray: 277;
+      stroke-dashoffset: 277;
+      transform-origin: 50px 50px;
+      transform: rotate(-90deg);
+      animation: draw-stroke 0.75s ease forwards;
+    }
+
+    .win-check {
+      stroke-dasharray: 62;
+      stroke-dashoffset: 62;
+      animation: draw-stroke 0.45s ease 0.7s forwards;
+    }
+
+    @keyframes draw-stroke {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* 3D 空間跟隨標籤 */
+    .floating-pin {
+      position: fixed;
+      z-index: 8;
+      pointer-events: none;
+      transform: translate(-50%, -140%);
+      background: rgba(11, 24, 42, 0.94);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+
+    .floating-pin::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: var(--gold) transparent transparent;
+    }
+
+    /* 底部操作控制台 */
+    .control-dock {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: calc(100% - 2rem);
+      max-width: 880px;
+      padding: 1rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .row-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      min-width: 82px;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex: 1;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background: rgba(194, 155, 56, 0.18);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, var(--gold), #e0ba56);
+      color: var(--navy-deep);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 14px rgba(194, 155, 56, 0.38);
+    }
+
+    .pill-btn.game-cta {
+      background: linear-gradient(135deg, #1b4d3e, #256b56);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .pill-btn.game-cta:hover {
+      background: linear-gradient(135deg, #236350, #2f856b);
+    }
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .info-sidebar {
+        display: none;
+      }
+      .anatomy-card,
+      .quiz-hud {
+        top: auto;
+        bottom: 11.5rem;
+        right: 1rem;
+        left: 1rem;
+        width: auto;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 頂部標題列 -->
+  <header class="top-header">
+    <div class="glass-panel title-box">
+      <div class="title-icon">
+        <span class="material-symbols-outlined" style="font-size: 24px;">local_florist</span>
+      </div>
+      <div>
+        <h1>3D 精品花卉盛開實驗室 &amp; 植物學挑戰</h1>
+        <p>觀察花瓣優雅向上綻放・點擊花朵部位學習構造・或啟動「植物學尋寶挑戰」！</p>
+      </div>
+    </div>
+
+    <div class="glass-panel top-actions">
+      <button type="button" class="pill-btn game-cta" id="start-quiz-btn">
+        <span class="material-symbols-outlined">quiz</span>
+        <span>啟動植物學尋寶挑戰</span>
+      </button>
+      <button type="button" class="pill-btn" id="replay-bloom-btn">
+        <span class="material-symbols-outlined">play_arrow</span>
+        <span>重播盛開動畫</span>
+      </button>
+      <button type="button" class="pill-btn active" id="auto-rotate-btn">
+        <span class="material-symbols-outlined">autorenew</span>
+        <span>自動旋轉：開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 左側：花卉百科與種植養護指南 -->
+  <aside class="glass-panel info-sidebar" id="info-sidebar">
+    <div class="species-header">
+      <span class="species-tag" id="species-family">薔薇科・多年生木本灌木</span>
+      <h2 id="species-name">古典紅玫瑰</h2>
+      <div class="species-latin" id="species-latin">Rosa hybrida</div>
+    </div>
+    <p class="species-intro" id="species-intro"></p>
+    <div class="care-grid" id="care-grid"></div>
+  </aside>
+
+  <!-- 右側：自由探索模式下的器官構造詳解卡 -->
+  <aside class="glass-panel anatomy-card" id="anatomy-card">
+    <div class="anatomy-top">
+      <span class="anatomy-badge">
+        <span class="material-symbols-outlined" style="font-size: 15px;">eco</span>
+        <span>植物器官構造解析</span>
+      </span>
+      <button type="button" class="close-btn" id="close-anatomy" aria-label="關閉說明">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="part-title" id="part-name">點擊 3D 花朵任意部位</div>
+    <div class="part-sub" id="part-sub">互動式三維植物解剖導覽</div>
+    <p class="part-desc" id="part-desc">
+      將滑鼠移至向上綻放的花瓣、花蕊、花萼、花莖、葉片或土壤上點擊，即可查看該構造的植物學名稱、功能與園藝照顧秘訣。
+    </p>
+    <div class="part-tip-box" id="part-tip">
+      💡 小提示：點擊上方「重播盛開動畫」可以近距離欣賞花瓣從花蕾緩緩向上舒展綻放的過程！
+    </div>
+  </aside>
+
+  <!-- 右側：互動挑戰模式 HUD -->
+  <aside class="glass-panel quiz-hud" id="quiz-hud">
+    <div class="quiz-stats">
+      <span>第 <strong id="quiz-progress">1 / 6</strong> 題</span>
+      <span>目前積分：<strong id="quiz-score">0</strong> 分</span>
+      <button type="button" class="close-btn" id="exit-quiz-btn" title="退出挑戰">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="quiz-prompt-label">🎯 尋寶任務：請直接在 3D 模型上點擊正確構造！</div>
+    <div class="quiz-question" id="quiz-question">請在 3D 花朵上點擊「負責吸引授粉昆蟲的花瓣」！</div>
+    <div class="quiz-feedback" id="quiz-feedback">
+      <span>提示：可拖曳旋轉 3D 花朵尋找目標部位</span>
+    </div>
+    <button type="button" class="pill-btn" id="skip-question-btn" style="width: 100%; justify-content: center;">
+      換下一題
+    </button>
+  </aside>
+
+  <!-- 挑戰通關彈窗（附 SVG 綠色打勾動畫） -->
+  <div class="victory-modal" id="victory-modal">
+    <div class="victory-card">
+      <div id="victory-svg-holder"></div>
+      <h2 style="font-size: 1.55rem; color: #0f233a; margin-bottom: 0.4rem;">挑戰完成！植物學大師</h2>
+      <p style="font-size: 0.95rem; color: #475569; margin-bottom: 1rem;" id="victory-summary">
+        你成功辨識了所有關鍵植物構造！
+      </p>
+      <div style="font-size: 1.25rem; font-weight: 700; color: #1b4d3e; margin-bottom: 1.5rem;">
+        最終得分：<span style="color: #c29b38; font-size: 1.65rem;" id="final-quiz-score">60</span> / 60 分
+      </div>
+      <div style="display: flex; gap: 0.75rem; justify-content: center;">
+        <button type="button" class="pill-btn active" id="play-again-btn">再挑戰一次</button>
+        <button type="button" class="pill-btn" id="back-explore-btn" style="color: #0f233a; border-color: #cbd5e1;">回到自由探索</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D 空間跟隨標籤 -->
+  <div class="floating-pin" id="floating-pin">花瓣</div>
+
+  <!-- 3D 渲染畫布 -->
+  <div id="canvas-container"></div>
+
+  <!-- 底部控制台 -->
+  <footer class="glass-panel control-dock">
+    <div class="dock-row">
+      <span class="row-label">
+        <span class="material-symbols-outlined">local_florist</span>
+        <span>花卉品種：</span>
+      </span>
+      <div class="btn-group" id="flower-selector">
+        <button type="button" class="pill-btn active" data-flower="rose">古典紅玫瑰</button>
+        <button type="button" class="pill-btn" data-flower="lily">香水百合</button>
+        <button type="button" class="pill-btn" data-flower="sakura">吉野櫻花</button>
+        <button type="button" class="pill-btn" data-flower="tulip">荷蘭鬱金香</button>
+        <button type="button" class="pill-btn" data-flower="sunflower">向日葵</button>
+      </div>
+    </div>
+
+    <div class="dock-row">
+      <span class="row-label">
+        <span class="material-symbols-outlined">potted_plant</span>
+        <span>生長階段：</span>
+      </span>
+      <div class="btn-group" id="stage-selector">
+        <button type="button" class="pill-btn" data-stage="0">1. 播種期（種子與介質）</button>
+        <button type="button" class="pill-btn" data-stage="1">2. 發芽期（幼苗與子葉）</button>
+        <button type="button" class="pill-btn" data-stage="2">3. 含苞期（花蕾孕育）</button>
+        <button type="button" class="pill-btn active" data-stage="3">4. 盛開期（優雅綻放）</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    // =========================================================================
+    // 1. 繁體中文植物學與園藝栽培資料庫
+    // =========================================================================
+    const FLOWER_DB = {
+      rose: {
+        name: "古典紅玫瑰",
+        latin: "Rosa hybrida",
+        family: "薔薇科・多年生木本灌木",
+        intro: "被譽為「花中皇后」，現代雜交茶香玫瑰擁有層層疊疊的絲絨質感花瓣與迷人香氣。花瓣由花心向上螺旋綻放，展現優雅高貴的杯狀立體花型。",
+        care: [
+          { icon: "wb_sunny", title: "光照需求", text: "每天至少 6 小時直射陽光，通風良好的環境能大幅降低病害。" },
+          { icon: "water_drop", title: "澆水管理", text: "「見乾見濕」，澆水時直接澆在土表，避免傍晚淋濕葉片。" },
+          { icon: "potted_plant", title: "土壤介質", text: "微酸性（pH 6.0–6.5）、富含腐植質且排水透氣的玫瑰專用培養土。" },
+          { icon: "psychiatry", title: "修剪秘訣", text: "花謝後從花朵往下數第 2 組「五片小葉」上方 0.5 公分處斜剪，可促發強壯新枝。" }
+        ],
+        parts: {
+          petal: {
+            title: "絲絨重瓣花冠（花瓣）",
+            sub: "植物學名稱：Imbricated Velvet Petals",
+            desc: "由數十片心形花瓣以黃金角度螺旋向上包覆排列，形成飽滿優雅的杯狀花冠，表面細胞呈現迷人的天鵝絨微光質感。",
+            tip: "觀賞重點：花心緊實、外瓣向上微敞的高心花型是古典茶香玫瑰最經典的姿態。"
+          },
+          center: {
+            title: "金黃雄蕊與雌蕊群（花蕊）",
+            sub: "植物學名稱：Stamens & Pistils",
+            desc: "位於花冠中央的金黃色花絲與花藥負責產生花粉，中央聚集多枚離生雌蕊，授粉後花托會膨大發育成富含維生素 C 的「玫瑰果」。",
+            tip: "切花保鮮：花蕊剛顯露時採收切花，瓶插壽命最長。"
+          },
+          sepal: {
+            title: "五裂承托花萼",
+            sub: "植物學名稱：Calyx & Sepals",
+            desc: "由 5 片綠色萼片組成，在花蕾期緊緊包覆保護花瓣；盛開後則從花冠底部優雅托住整朵花。",
+            tip: "開花前兆：觀察花萼向外張開，即可預測玫瑰即將盛開。"
+          },
+          stem: {
+            title: "木質化枝條與皮刺",
+            sub: "植物學名稱：Woody Stem & Prickles",
+            desc: "枝條上的尖刺由表皮細胞特化而成（稱為皮刺），能幫助攀援並防禦草食動物啃食；內部維管束負責輸送水分與養分。",
+            tip: "修剪安全：斜切 45 度角修剪可避免切口積水感染。"
+          },
+          leaf: {
+            title: "鋸齒緣羽狀複葉",
+            sub: "植物學名稱：Serrate Compound Leaf",
+            desc: "健康強壯的玫瑰開花枝通常由 5 片鋸齒緣小葉組成一片複葉，葉面帶有天然光澤的角質層，進行旺盛的光合作用。",
+            tip: "營養診斷：葉片油亮深綠代表氮肥與微量元素充足。"
+          },
+          soil: {
+            title: "鬚根系與透氣腐植土",
+            sub: "植物學名稱：Fibrous Roots & Soil",
+            desc: "玫瑰根系需要充足氧氣呼吸，培養土中混入珍珠石與樹皮能確保排水透氣，讓白色新根健康伸展。",
+            tip: "換盆時機：每年早春新芽萌動前最適合幫玫瑰修根換盆。"
+          }
+        }
+      },
+      lily: {
+        name: "香水百合",
+        latin: "Lilium orientalis",
+        family: "百合科・多年生鱗莖花卉",
+        intro: "東方型香水百合擁有碩大優雅的六瓣漏斗形花冠與濃郁芬芳，花冠朝上綻放，花瓣中央具有立體蜜腺溝與深色斑點，象徵高雅純潔。",
+        care: [
+          { icon: "wb_sunny", title: "光照需求", text: "喜半日照至明亮散射光，花蕾發育期充足光線可避免花苞枯萎掉落。" },
+          { icon: "water_drop", title: "澆水管理", text: "保持土壤濕潤但不積水，生長旺季需水量大，澆水時避開葉心與花苞。" },
+          { icon: "potted_plant", title: "深植鱗莖法", text: "種球上方需覆土 10～15 公分，讓花莖基部能長出「莖生根」穩固植株。" },
+          { icon: "psychiatry", title: "花藥摘除技巧", text: "花朵剛張開時輕輕摘除橘紅色花藥，可延長花期並防止花粉沾染花瓣。" }
+        ],
+        parts: {
+          petal: {
+            title: "漏斗狀六花被片（花瓣）",
+            sub: "植物學名稱：Trumpet Tepals with Nectar Furrows",
+            desc: "外輪 3 片（花萼）與內輪 3 片（花瓣）共同組成優雅朝上的漏斗形花冠，中央凹陷處為分泌花蜜的「蜜腺溝」，深色斑點引導昆蟲採蜜。",
+            tip: "香氣來源：傍晚時分蜜腺溝分泌最旺盛，香氣也最濃郁。"
+          },
+          center: {
+            title: "丁字著生花藥與長花柱（花蕊）",
+            sub: "植物學名稱：Versatile Anthers & Style",
+            desc: "6 根細長花絲頂端橫掛著可隨風轉動的「丁字形橘紅花藥」，中央則有一根修長花柱與三裂柱頭，立體感十足。",
+            tip: "安全提醒：百合花粉對貓咪具有高度腎毒性，家中有養貓時請避免擺放。"
+          },
+          sepal: {
+            title: "外輪花被基部（外花萼）",
+            sub: "植物學名稱：Outer Tepal Base",
+            desc: "百合由外輪三片厚實的花被片在含苞期擔負保護內部構造的任務，基部帶有清新的青綠色澤。",
+            tip: "含苞保護：外輪花被片邊緣能在花苞期緊密扣合。"
+          },
+          stem: {
+            title: "高挺圓柱形花莖",
+            sub: "植物學名稱：Erect Cylindrical Stem",
+            desc: "筆直強韌的綠色主莖自鱗莖中心垂直抽出，能穩穩支撐頂端大型花朵的重量。",
+            tip: "向光性：若單側受光導致花莖微彎，定期轉動花盆即可保持筆直。"
+          },
+          leaf: {
+            title: "平行脈披針形葉片",
+            sub: "植物學名稱：Parallel-Veined Lanceolate Leaf",
+            desc: "典型的單子葉植物葉片，葉脈呈整齊的平行排列，濃綠富有光澤，螺旋狀互生在花莖上。",
+            tip: "養球關鍵：花謝後保留綠葉繼續施肥照光，能讓地下鱗莖分裂出新子球。"
+          },
+          soil: {
+            title: "無皮鱗莖與雙層根系",
+            sub: "植物學名稱：Scaly Bulb & Stem Roots",
+            desc: "百合鱗莖由許多肥厚肉質的鱗片緊密抱合而成，儲存了開花所需的豐富澱粉養分。",
+            tip: "深盆優勢：深植能同時發展出基生根與莖生根兩套根系。"
+          }
+        }
+      },
+      sakura: {
+        name: "吉野櫻花",
+        latin: "Prunus × yedoensis",
+        family: "薔薇科・落葉花木",
+        intro: "春季最具代表性的觀賞花木，柔嫩半透明的粉白五瓣花朵成簇朝上綻放，花瓣頂端帶有獨特心形缺刻，在陽光下晶瑩剔透。",
+        care: [
+          { icon: "wb_sunny", title: "光照需求", text: "喜充足陽光與冷涼氣候，全日照環境能讓花色更粉嫩、花量更密集。" },
+          { icon: "water_drop", title: "澆水管理", text: "花期與夏季需水量高，表土乾即澆透；冬季落葉休眠期則減少澆水。" },
+          { icon: "potted_plant", title: "土壤介質", text: "微酸性（pH 5.5–6.5）、疏鬆肥沃且排水極佳的腐植壤土，忌黏重積水。" },
+          { icon: "psychiatry", title: "修剪原則", text: "傷口癒合較慢，避免在生長期大幅修剪粗枝，若需整枝應於冬季休眠期進行。" }
+        ],
+        parts: {
+          petal: {
+            title: "五枚心形缺刻花瓣",
+            sub: "植物學名稱：Emarginate Translucent Petals",
+            desc: "櫻花最精妙的特徵在於 5 片柔粉半透明花瓣的頂端各有一個精緻「缺刻（花裂）」，花瓣呈淺碗狀朝上綻放，花心透出淡淡紅暈。",
+            tip: "梅櫻辨識：櫻花花瓣有缺刻且具長花梗；梅花花瓣圓潤且幾乎無花梗。"
+          },
+          center: {
+            title: "放射狀雄蕊群與花柱（花蕊）",
+            sub: "植物學名稱：Numerous Stamens & Style",
+            desc: "花心擁有數十枚纖細花絲與金黃花藥，中央有一枚雌蕊花柱。剛開花時花心偏綠，授粉老化後會逐漸轉為深紅色。",
+            tip: "花期密碼：花心由綠轉紅代表這朵櫻花即將在數日內謝幕。"
+          },
+          sepal: {
+            title: "壺狀紅褐色花萼",
+            sub: "植物學名稱：Urceolate Calyx",
+            desc: "五片萼片合生成鐘壺狀的紅綠色萼筒，緊緊承托五片粉嫩花瓣。",
+            tip: "傘房花序：一個花芽通常會同時抽出 3～5 朵櫻花。"
+          },
+          stem: {
+            title: "褐色木質枝條與皮孔",
+            sub: "植物學名稱：Woody Branch & Lenticels",
+            desc: "木質枝條表面分布橫向條狀「皮孔」，是木本植物與外界進行氣體交換的呼吸通道。",
+            tip: "芽點辨識：冬季枝條上圓潤飽滿的是花芽，尖細扁平的則是葉芽。"
+          },
+          leaf: {
+            title: "鋸齒緣嫩葉與蜜腺",
+            sub: "植物學名稱：Serrate Leaf & Nectaries",
+            desc: "葉緣呈細密鋸齒狀，葉柄基部常有一對紅色「花外蜜腺」，能分泌蜜露吸引螞蟻驅趕害蟲。",
+            tip: "生態互利：花外蜜腺是櫻花演化出的天然生物防禦機制。"
+          },
+          soil: {
+            title: "淺根性根系與腐植土",
+            sub: "植物學名稱：Shallow Roots & Humus Soil",
+            desc: "櫻花屬於淺根性花木，大量細根分布在土壤表層，需要極高的透氣度，不可長期積水。",
+            tip: "換盆週期：盆栽櫻花每隔 2～3 年於冬季更新腐植土可維持活力。"
+          }
+        }
+      },
+      tulip: {
+        name: "荷蘭鬱金香",
+        latin: "Tulipa gesneriana",
+        family: "百合科・多年生球根花卉",
+        intro: "源自中亞天山山脈並盛行於荷蘭的經典球根花卉。絲緞般光澤的花被片交疊成典雅高腳酒杯狀，端莊挺立、色彩飽和。",
+        care: [
+          { icon: "wb_sunny", title: "光照與溫度", text: "喜涼爽（12–18°C）與充足日照，冬季低溫春化作用是促使花芽分化的關鍵。" },
+          { icon: "water_drop", title: "澆水管理", text: "球根最怕積水腐爛！土壤保持微潤即可，切勿讓花盆底盤積水。" },
+          { icon: "potted_plant", title: "球根種植法", text: "秋季種植，鱗莖尖端朝上埋入排水良好的砂質壤土中，覆土深度約為球根高度 2 倍。" },
+          { icon: "psychiatry", title: "花後養球", text: "花謝後立即剪除殘花，保留葉片繼續行光合作用養壯地下種球。" }
+        ],
+        parts: {
+          petal: {
+            title: "六枚酒杯狀花被片（花瓣）",
+            sub: "植物學名稱：Satin Cupped Tepals",
+            desc: "內外兩輪各 3 片花被片緊密交疊成飽滿酒杯造型，全部優雅朝上聚攏，表面帶有細膩絲緞光澤。",
+            tip: "趣味生理：花被片內外側細胞對溫度敏感，會隨晝夜溫差自動開合。"
+          },
+          center: {
+            title: "六枚雄蕊與三裂柱頭（花蕊）",
+            sub: "植物學名稱：6 Stamens & 3-Lobed Stigma",
+            desc: "花心中央挺立著三角形三裂雌蕊柱頭，周圍環繞 6 枚直立的深色花藥，幾何對稱感極強。",
+            tip: "結構觀察：從正上方俯視鬱金香花心，可以看到完美的 3 與 6 對稱排列。"
+          },
+          sepal: {
+            title: "花托基部連接處",
+            sub: "植物學名稱：Receptacle Base",
+            desc: "位於花冠最底部的加厚組織，將六片花被片與中央雌雄蕊穩固地承托在花葶頂端。",
+            tip: "品種特徵：許多品種在花托內側具有對比鮮明的深色花心斑紋。"
+          },
+          stem: {
+            title: "直立光滑花葶",
+            sub: "植物學名稱：Erect Scape / Stem",
+            desc: "直接從地下鱗莖中心抽出的無節花莖，充滿水分與膨壓，剪下插瓶後仍會繼續向上伸長。",
+            tip: "向光性：花葶對光線極敏感，定期轉動花盆可讓花莖筆直向上。"
+          },
+          leaf: {
+            title: "波浪邊緣披針形葉",
+            sub: "植物學名稱：Glaucous Undulate Leaf",
+            desc: "寬大肉質的長條形葉片從基部包覆花莖而生，表面覆蓋粉白色蠟質層，能有效鎖水抗寒。",
+            tip: "切勿提前剪葉：花後必須等葉片自然枯黃，讓養分完整回流至地下鱗莖。"
+          },
+          soil: {
+            title: "地下鱗莖與砂質壤土",
+            sub: "植物學名稱：Tunicate Bulb & Sandy Loam",
+            desc: "外層包覆褐色膜質皮的「鱗莖」其實是變態的地下莖與肥厚葉鞘，儲存了整個春天開花所需的能量。",
+            tip: "介質配方：培養土混入 30% 珍珠石可大幅提升種球透氣存活率。"
+          }
+        }
+      },
+      sunflower: {
+        name: "向日葵",
+        latin: "Helianthus annuus",
+        family: "菊科・一年生草本植物",
+        intro: "向日葵並非單一朵花，而是由數百朵小花緊密聚集而成的「頭狀花序」。金黃舌狀花瓣環繞著遵循斐波那契黃金螺旋排列的管狀花盤，充滿陽光朝氣。",
+        care: [
+          { icon: "wb_sunny", title: "光照需求", text: "極度喜光，每天需 6～8 小時以上全日照，日照不足易導致花莖徒長。" },
+          { icon: "water_drop", title: "澆水管理", text: "葉片寬大蒸散快，生長期保持土壤濕潤，表土微乾即需充分澆透。" },
+          { icon: "potted_plant", title: "土壤與播種", text: "疏鬆肥沃的壤土（pH 6.0–7.5），種子尖端朝下埋入土中約 2 公分，約 5～7 天發芽。" },
+          { icon: "psychiatry", title: "施肥與照護", text: "開花前改施高磷鉀肥，能讓花盤更加碩大飽滿。" }
+        ],
+        parts: {
+          petal: {
+            title: "舌狀花瓣（不孕花）",
+            sub: "植物學名稱：Golden Ray Florets",
+            desc: "外圍金黃色花瓣其實是一朵朵特化的「舌狀花」，朝向陽光展開成璀璨金環，專門負責吸引蜜蜂與蝴蝶前來授粉。",
+            tip: "自然時鐘：當外圈舌狀花開始自然枯萎時，代表中央管狀花已完成授粉正在結籽。"
+          },
+          center: {
+            title: "黃金螺旋管狀花盤（花蕊）",
+            sub: "植物學名稱：Fibonacci Disc Florets",
+            desc: "中央深褐色的花盤由數百朵可孕的「管狀花」組成，嚴格遵循斐波那契黃金螺旋排列，讓每顆種子獲得最均勻空間。",
+            tip: "採收知識：每朵管狀花授粉後都會發育成一顆飽滿的葵花籽。"
+          },
+          sepal: {
+            title: "層疊綠色總苞片（花萼）",
+            sub: "植物學名稱：Involucral Bracts",
+            desc: "包覆在花盤背面的綠色葉狀結構，在含苞期緊密閉合保護內部花蕊，盛開後撐起碩大花盤。",
+            tip: "健康指標：總苞片翠綠挺拔代表植株水分與營養狀態良好。"
+          },
+          stem: {
+            title: "粗壯直立花莖",
+            sub: "植物學名稱：Herbaceous Stem",
+            desc: "表面佈滿細毛以減少水分散失，內部維管束負責高速輸送水分與礦物質至頂端花盤。",
+            tip: "向日性秘密：幼株莖部兩側生長素受光線影響重新分布，帶動花頭隨太陽轉向。"
+          },
+          leaf: {
+            title: "心形互生葉片",
+            sub: "植物學名稱：Cordate Leaf",
+            desc: "寬大的心形葉片具有明顯網狀葉脈，最大化接收太陽光的面積進行光合作用。",
+            tip: "通風管理：底部老葉發黃接觸土壤時應及時剪除，保持通風。"
+          },
+          soil: {
+            title: "直根系與栽培壤土",
+            sub: "植物學名稱：Taproot System & Soil",
+            desc: "向日葵擁有強健深長的直根系，能深入土層固定高大植株並吸收深層水分。",
+            tip: "播種要訣：播種後保持土壤微濕但不積水，避免種子腐爛。"
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. 初始化高畫質 Three.js 渲染器、HDR 環境光與相機
+    // =========================================================================
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+    // 略微俯視的黃金展示角度，讓花朵朝上綻放的層次一覽無遺
+    camera.position.set(0.3, 4.15, 6.85);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    container.appendChild(renderer.domElement);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.52;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.target.set(0, 2.15, 0);
+    controls.minDistance = 2.4;
+    controls.maxDistance = 13;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.85;
+
+    // 柔和攝影棚三點布光
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x1e293b, 0.78);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff9ee, 1.9);
+    keyLight.position.set(4.2, 9.5, 6.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    const shadowBound = 4;
+    keyLight.shadow.camera.left = -shadowBound;
+    keyLight.shadow.camera.right = shadowBound;
+    keyLight.shadow.camera.top = shadowBound;
+    keyLight.shadow.camera.bottom = -shadowBound;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe4a3, 0.95);
+    rimLight.position.set(-4.8, 5.5, -5.2);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.42);
+    fillLight.position.set(-4.5, 2.2, 4.5);
+    scene.add(fillLight);
+
+    // =========================================================================
+    // 3. 高解析有機紋理生成器
+    // =========================================================================
+    function createBotanicalPetalTexture({ stops, veinColor, veinAlpha = 0.16, spots = false }) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 512, 0, 0);
+      stops.forEach(([offset, color]) => grad.addColorStop(offset, color));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.save();
+      ctx.globalAlpha = veinAlpha;
+      ctx.strokeStyle = veinColor;
+      for (let i = -18; i <= 18; i++) {
+        ctx.lineWidth = i === 0 ? 2.2 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(256 + i * 2.5, 512);
+        ctx.bezierCurveTo(
+          256 + i * 7, 360,
+          256 + i * 12, 180,
+          256 + i * 15, 0
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (spots) {
+        ctx.fillStyle = "rgba(115, 18, 48, 0.72)";
+        for (let s = 0; s < 42; s++) {
+          const spread = (Math.random() - 0.5) * 150;
+          const sy = 175 + Math.random() * 230;
+          const r = Math.random() * 4.2 + 1.8;
+          ctx.beginPath();
+          ctx.ellipse(256 + spread, sy, r * 0.65, r * 1.45, spread * 0.002, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createBotanicalLeafTexture(baseColor, midColor, veinColor) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 512, 0, 0);
+      grad.addColorStop(0, baseColor);
+      grad.addColorStop(1, midColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = veinColor;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(256, 512);
+      ctx.lineTo(256, 12);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.8;
+      for (let y = 65; y < 470; y += 38) {
+        ctx.beginPath();
+        ctx.moveTo(256, y);
+        ctx.quadraticCurveTo(160, y - 20, 42, y - 54);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(256, y);
+        ctx.quadraticCurveTo(352, y - 20, 470, y - 54);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createOrganicSoilTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#362216";
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 5000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = Math.random() * 3.0 + 0.7;
+        const p = Math.random();
+        if (p < 0.07) {
+          ctx.fillStyle = "rgba(235, 230, 220, 0.55)";
+        } else if (p < 0.55) {
+          ctx.fillStyle = "rgba(24, 14, 8, 0.65)";
+        } else {
+          ctx.fillStyle = "rgba(84, 52, 33, 0.55)";
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const soilTex = createOrganicSoilTexture();
+
+    // =========================================================================
+    // 4. 優雅向上綻放的花瓣曲面建模引擎
+    //    修正重點：花瓣基部在 (0,0,0)，當 rotation.x = 0 時花瓣筆直朝上 (+Y)；
+    //    當 rotation.x 增加（0.15 ~ 0.85 rad）時，花瓣會像高腳酒杯或碗蓮般「優雅向上微敞」，
+    //    絕對不會往下垂或朝側面歪斜！
+    // =========================================================================
+    function createUprightCuppedPetal({
+      width,
+      length,
+      powerWidth = 0.65,
+      baseWidthRatio = 0.16,
+      cupDepth = 0.14,
+      upwardCurve = 0.12,
+      lipFlare = 0.04,
+      tipNotch = 0.0,
+      ruffleAmp = 0.0
+    }) {
+      const segW = 24;
+      const segL = 30;
+      const geo = new THREE.PlaneGeometry(width, length, segW, segL);
+      geo.translate(0, length / 2, 0);
+
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const u = x / (width / 2); // -1 到 1
+        const v = y / length;      // 0 (花心基部) 到 1 (花瓣頂端)
+
+        // 優雅飽滿的水滴/心形輪廓
+        const sinCurve = Math.sin(Math.pow(v, powerWidth) * Math.PI);
+        const widthFactor = baseWidthRatio * (1 - v) + sinCurve * (1 - baseWidthRatio * 0.42);
+        const newX = x * Math.max(0.03, widthFactor);
+
+        // 頂端精緻心形缺刻
+        let newY = y;
+        if (tipNotch > 0 && v > 0.84 && Math.abs(u) < 0.32) {
+          const notchMask = (1 - Math.abs(u) / 0.32) * ((v - 0.84) / 0.16);
+          newY -= notchMask * length * tipNotch;
+        }
+
+        // 碗狀內凹弧度（包覆花心）+ 優雅S型向上舒展曲線 + 邊緣微幅波浪
+        const cupZ = (1 - u * u) * cupDepth * Math.sin(v * Math.PI);
+        const sCurveZ = Math.sin(v * Math.PI) * upwardCurve - Math.pow(v, 2.6) * lipFlare;
+        const ruffleZ = ruffleAmp > 0 ? Math.sin(u * 5.0) * Math.pow(v, 2.0) * ruffleAmp : 0;
+
+        pos.setXYZ(i, newX, newY, cupZ + sCurveZ + ruffleZ);
+      }
+
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createOrganicLeafGeometry({ width, length, droop = 0.22, twist = 0.1 }) {
+      const geo = new THREE.PlaneGeometry(width, length, 16, 24);
+      geo.translate(0, length / 2, 0);
+
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const u = x / (width / 2);
+        const v = y / length;
+
+        const profile = Math.sin(Math.pow(v, 0.62) * Math.PI);
+        const newX = x * Math.max(0.03, profile);
+
+        const vFold = Math.abs(u) * (width * 0.15) * Math.sin(v * Math.PI);
+        const bendZ = -Math.pow(v, 1.75) * (length * droop);
+        const twistZ = u * Math.pow(v, 1.5) * twist;
+
+        pos.setXYZ(i, newX, y, vFold + bendZ + twistZ);
+      }
+
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // =========================================================================
+    // 5. 建構 3D 花卉模型與「平滑綻放動畫控制器」
+    // =========================================================================
+    const plantRoot = new THREE.Group();
+    scene.add(plantRoot);
+
+    let interactiveMeshes = [];
+    let animatedPetals = []; // 儲存每片花瓣的「含苞角度」與「盛開目標角度」，驅動絲滑開花動畫
+    let bloomProgress = 1.0; // 0 = 含苞緊閉, 1 = 優雅盛開
+    let targetBloomProgress = 1.0;
+
+    let currentFlowerKey = "rose";
+    let currentStage = 3;
+    let selectedMesh = null;
+    let selectedMarker = null;
+
+    function registerPart(mesh, partType) {
+      mesh.userData.partType = partType;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      interactiveMeshes.push(mesh);
+      return mesh;
+    }
+
+    function buildPotAndPedestal(stage) {
+      const group = new THREE.Group();
+
+      // 深胡桃木展示圓盤
+      const baseGeo = new THREE.CylinderGeometry(1.62, 1.72, 0.15, 64);
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: 0x181210,
+        roughness: 0.32,
+        metalness: 0.18
+      });
+      const base = new THREE.Mesh(baseGeo, baseMat);
+      base.position.y = 0.075;
+      base.receiveShadow = true;
+      group.add(base);
+
+      // 暖金鑲邊環
+      const goldRingGeo = new THREE.TorusGeometry(1.63, 0.02, 20, 80);
+      const goldRingMat = new THREE.MeshStandardMaterial({
+        color: 0xc29b38,
+        roughness: 0.25,
+        metalness: 0.88
+      });
+      const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
+      goldRing.rotation.x = Math.PI / 2;
+      goldRing.position.y = 0.15;
+      group.add(goldRing);
+
+      // 精緻弧形陶盆
+      const potPoints = [
+        new THREE.Vector2(0.0, 0.15),
+        new THREE.Vector2(0.78, 0.15),
+        new THREE.Vector2(0.95, 0.55),
+        new THREE.Vector2(1.08, 1.12),
+        new THREE.Vector2(1.18, 1.14),
+        new THREE.Vector2(1.18, 1.30),
+        new THREE.Vector2(1.02, 1.30),
+        new THREE.Vector2(0.98, 1.14)
+      ];
+      const potGeo = new THREE.LatheGeometry(potPoints, 64);
+      const potMat = new THREE.MeshPhysicalMaterial({
+        color: 0xb85d3b,
+        roughness: 0.58,
+        clearcoat: 0.12,
+        clearcoatRoughness: 0.6
+      });
+      const pot = new THREE.Mesh(potGeo, potMat);
+      pot.castShadow = true;
+      pot.receiveShadow = true;
+      group.add(pot);
+
+      // 栽培土壤
+      const soilGeo = new THREE.CylinderGeometry(1.0, 0.96, 0.14, 64);
+      const soilMat = new THREE.MeshStandardMaterial({
+        map: soilTex,
+        bumpMap: soilTex,
+        bumpScale: 0.032,
+        roughness: 0.92
+      });
+      const soil = registerPart(new THREE.Mesh(soilGeo, soilMat), "soil");
+      soil.position.y = 1.20;
+      group.add(soil);
+
+      if (stage === 0) {
+        const isBulb = currentFlowerKey === "tulip" || currentFlowerKey === "lily";
+        const seedGeo = isBulb
+          ? new THREE.ConeGeometry(0.24, 0.44, 32)
+          : new THREE.SphereGeometry(0.18, 32, 32);
+        if (!isBulb) seedGeo.scale(1.35, 0.72, 0.92);
+        const seedMat = new THREE.MeshStandardMaterial({
+          color: isBulb ? 0x8c5a32 : 0xd9a74a,
+          roughness: 0.42
+        });
+        const seed = registerPart(new THREE.Mesh(seedGeo, seedMat), "soil");
+        seed.position.set(0, isBulb ? 1.42 : 1.32, 0);
+        group.add(seed);
+      }
+
+      return group;
+    }
+
+    function buildPrettyFlower(type, stage, playBloomAnim = true) {
+      while (plantRoot.children.length > 0) {
+        plantRoot.remove(plantRoot.children[0]);
+      }
+      interactiveMeshes = [];
+      animatedPetals = [];
+      selectedMesh = null;
+      document.getElementById("floating-pin").style.display = "none";
+
+      plantRoot.add(buildPotAndPedestal(stage));
+      if (stage === 0) return;
+
+      const hScale = stage === 1 ? 0.34 : stage === 2 ? 0.85 : 1.0;
+      const bScale = stage === 1 ? 0.0 : stage === 2 ? 0.58 : 1.0;
+
+      // 筆直優雅的主花莖（微微自然律動，絕不歪斜）
+      const stemH = (type === "lily" ? 2.4 : 2.22) * hScale;
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.22, 0),
+        new THREE.Vector3(0.02, 1.22 + stemH * 0.45, 0.01),
+        new THREE.Vector3(-0.01, 1.22 + stemH * 0.8, 0.02),
+        new THREE.Vector3(0, 1.22 + stemH, 0.02)
+      ]);
+      const stemRadius = type === "sunflower" ? 0.068 : type === "lily" ? 0.052 : 0.044;
+      const stemGeo = new THREE.TubeGeometry(stemCurve, 32, stemRadius, 16, false);
+      const stemColor = type === "sakura" ? 0x593a2b : 0x2a6646;
+      const stemMat = new THREE.MeshStandardMaterial({ color: stemColor, roughness: 0.52 });
+      const stem = registerPart(new THREE.Mesh(stemGeo, stemMat), "stem");
+      plantRoot.add(stem);
+
+      // 玫瑰精緻皮刺
+      if (type === "rose" && stage >= 2) {
+        const thornGeo = new THREE.ConeGeometry(0.022, 0.085, 10);
+        const thornMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.45 });
+        for (let t = 0; t < 5; t++) {
+          const thorn = registerPart(new THREE.Mesh(thornGeo, thornMat), "stem");
+          const angle = t * 1.45;
+          thorn.position.set(Math.cos(angle) * 0.045, 1.48 + t * 0.32, Math.sin(angle) * 0.045);
+          thorn.rotation.z = -Math.cos(angle) * 1.05;
+          thorn.rotation.x = Math.sin(angle) * 1.05;
+          plantRoot.add(thorn);
+        }
+      }
+
+      // 擬真葉脈葉片
+      const leafTex = createBotanicalLeafTexture("#256336", "#3b874e", "#68b87b");
+      const leafMat = new THREE.MeshPhysicalMaterial({
+        map: leafTex,
+        roughness: 0.42,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.45,
+        side: THREE.DoubleSide
+      });
+
+      const isRibbonLeaf = type === "tulip" || type === "lily";
+      const leafGeo = createOrganicLeafGeometry({
+        width: (isRibbonLeaf ? 0.38 : 0.64) * hScale,
+        length: (isRibbonLeaf ? 1.35 : 0.9) * hScale,
+        droop: isRibbonLeaf ? 0.3 : 0.22,
+        twist: 0.1
+      });
+
+      const leafCount = stage === 1 ? 2 : isRibbonLeaf ? 5 : 4;
+      for (let i = 0; i < leafCount; i++) {
+        const leaf = registerPart(new THREE.Mesh(leafGeo, leafMat), "leaf");
+        const ratio = isRibbonLeaf ? 0.12 + i * 0.14 : (i + 0.85) / (leafCount + 0.85);
+        const pt = stemCurve.getPoint(ratio);
+        const angle = i * (Math.PI * 0.74) + 0.3;
+        leaf.position.copy(pt);
+        leaf.rotation.y = angle;
+        leaf.rotation.x = isRibbonLeaf ? 0.42 : 0.68;
+        plantRoot.add(leaf);
+      }
+
+      if (stage === 1) return;
+
+      // 花頭主容器：保持端正朝上（不再把整個花頭往下壓或歪向側面！）
+      const topPt = stemCurve.getPoint(1);
+      const headGroup = new THREE.Group();
+      headGroup.position.copy(topPt);
+      headGroup.scale.setScalar(bScale);
+      plantRoot.add(headGroup);
+
+      // 精緻五裂承托花萼 (Sepal)：輕柔托住花朵底部，不往下垂
+      const sepalMat = new THREE.MeshStandardMaterial({
+        color: type === "sakura" ? 0x7a2b38 : 0x235938,
+        roughness: 0.5,
+        side: THREE.DoubleSide
+      });
+      const sepalGeo = createUprightCuppedPetal({
+        width: 0.2,
+        length: 0.42,
+        cupDepth: 0.05,
+        upwardCurve: 0.05
+      });
+      for (let s = 0; s < 5; s++) {
+        const sAngle = (s / 5) * Math.PI * 2;
+        const sepal = registerPart(new THREE.Mesh(sepalGeo, sepalMat), "sepal");
+        sepal.rotation.y = sAngle;
+        // 含苞期緊貼花蕾 (0.22)，盛開期水平承托在花冠下方 (1.05，絕不往下掉)
+        sepal.rotation.x = stage === 2 ? 0.22 : 1.05;
+        headGroup.add(sepal);
+      }
+
+      // =======================================================================
+      // 1. 古典紅玫瑰（高心杯狀、層層向上綻放）
+      // =======================================================================
+      if (type === "rose") {
+        const petalTex = createBotanicalPetalTexture({
+          stops: [
+            [0.0, "#4c0519"],
+            [0.35, "#881337"],
+            [0.75, "#be123c"],
+            [1.0, "#fb7185"]
+          ],
+          veinColor: "#fecdd3",
+          veinAlpha: 0.16
+        });
+
+        const petalMat = new THREE.MeshPhysicalMaterial({
+          map: petalTex,
+          roughness: 0.48,
+          sheen: 0.9,
+          sheenRoughness: 0.4,
+          sheenColor: new THREE.Color(0xffe4e6),
+          side: THREE.DoubleSide
+        });
+
+        // 內層金黃雄蕊群
+        const stamenMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 });
+        for (let s = 0; s < 16; s++) {
+          const sAng = (s / 16) * Math.PI * 2;
+          const fil = registerPart(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 6), stamenMat), "center");
+          fil.position.set(Math.cos(sAng) * 0.065, 0.24, Math.sin(sAng) * 0.065);
+          fil.rotation.z = -Math.cos(sAng) * 0.18;
+          headGroup.add(fil);
+        }
+
+        // 4 圈螺旋高心花瓣：所有花瓣皆保持「優雅向上杯狀敞開」(openTilt <= 0.72 rad)
+        const roseLayers = [
+          { count: 4, radius: 0.07, w: 0.36, l: 0.60, cup: 0.17, closedTilt: 0.04, openTilt: 0.16 },
+          { count: 6, radius: 0.13, w: 0.50, l: 0.68, cup: 0.19, closedTilt: 0.10, openTilt: 0.34 },
+          { count: 7, radius: 0.19, w: 0.62, l: 0.74, cup: 0.17, closedTilt: 0.16, openTilt: 0.54 },
+          { count: 8, radius: 0.24, w: 0.70, l: 0.78, cup: 0.14, closedTilt: 0.22, openTilt: 0.72 }
+        ];
+
+        roseLayers.forEach((layer, idx) => {
+          const pGeo = createUprightCuppedPetal({
+            width: layer.w,
+            length: layer.l,
+            powerWidth: 0.62,
+            baseWidthRatio: 0.22,
+            cupDepth: layer.cup,
+            upwardCurve: 0.14,
+            lipFlare: 0.05,
+            tipNotch: 0.03
+          });
+
+          for (let i = 0; i < layer.count; i++) {
+            const angle = (i / layer.count) * Math.PI * 2 + idx * 0.85;
+            const petal = registerPart(new THREE.Mesh(pGeo, petalMat), "petal");
+            petal.position.set(
+              Math.cos(angle) * layer.radius,
+              0.08 + (3 - idx) * 0.025,
+              Math.sin(angle) * layer.radius
+            );
+            // 花瓣正面朝向花心內側，沿半徑向外優雅微敞
+            const pivot = new THREE.Group();
+            pivot.position.copy(petal.position);
+            pivot.rotation.y = -angle + Math.PI / 2;
+            petal.position.set(0, 0, 0);
+            pivot.add(petal);
+            headGroup.add(pivot);
+
+            animatedPetals.push({
+              mesh: petal,
+              closedTilt: layer.closedTilt,
+              openTilt: layer.openTilt
+            });
+          }
+        });
+      }
+
+      // =======================================================================
+      // 2. 香水百合（高腳漏斗狀優雅朝上綻放 + 蜜腺斑點 + 丁字花藥）
+      // =======================================================================
+      else if (type === "lily") {
+        const styleMat = new THREE.MeshStandardMaterial({ color: 0xbef264, roughness: 0.38 });
+        const style = registerPart(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.82, 12), styleMat), "center");
+        style.position.y = 0.46;
+        headGroup.add(style);
+
+        const stigma = registerPart(new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 12), styleMat), "center");
+        stigma.scale.set(1.2, 0.75, 1.2);
+        stigma.position.y = 0.88;
+        headGroup.add(stigma);
+
+        const antherMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.42 });
+        for (let s = 0; s < 6; s++) {
+          const ang = (s / 6) * Math.PI * 2;
+          const fil = registerPart(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.68, 8), styleMat), "center");
+          fil.position.set(Math.cos(ang) * 0.075, 0.4, Math.sin(ang) * 0.075);
+          fil.rotation.z = -Math.cos(ang) * 0.2;
+          fil.rotation.x = Math.sin(ang) * 0.2;
+          headGroup.add(fil);
+
+          const anther = registerPart(new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.11, 8, 10), antherMat), "center");
+          anther.position.set(Math.cos(ang) * 0.15, 0.72, Math.sin(ang) * 0.15);
+          anther.rotation.z = Math.PI / 2;
+          anther.rotation.y = -ang;
+          headGroup.add(anther);
+        }
+
+        const petalTex = createBotanicalPetalTexture({
+          stops: [
+            [0.0, "#d9f99d"],
+            [0.25, "#fbcfe8"],
+            [0.65, "#fdf2f8"],
+            [1.0, "#ffffff"]
+          ],
+          veinColor: "#db2777",
+          veinAlpha: 0.2,
+          spots: true
+        });
+
+        const petalMat = new THREE.MeshPhysicalMaterial({
+          map: petalTex,
+          roughness: 0.34,
+          transmission: 0.16,
+          thickness: 0.25,
+          ior: 1.4,
+          side: THREE.DoubleSide
+        });
+
+        const lilyPetalGeo = createUprightCuppedPetal({
+          width: 0.48,
+          length: 1.18,
+          powerWidth: 0.58,
+          baseWidthRatio: 0.16,
+          cupDepth: 0.14,
+          upwardCurve: 0.18,
+          lipFlare: 0.08,
+          ruffleAmp: 0.028
+        });
+
+        for (let layer = 0; layer < 2; layer++) {
+          for (let i = 0; i < 3; i++) {
+            const angle = (i / 3) * Math.PI * 2 + layer * (Math.PI / 3);
+            const pivot = new THREE.Group();
+            pivot.position.set(Math.cos(angle) * 0.08, 0.06, Math.sin(angle) * 0.08);
+            pivot.rotation.y = -angle + Math.PI / 2;
+            headGroup.add(pivot);
+
+            const petal = registerPart(new THREE.Mesh(lilyPetalGeo, petalMat), "petal");
+            pivot.add(petal);
+
+            animatedPetals.push({
+              mesh: petal,
+              closedTilt: 0.12,
+              openTilt: 0.68 + layer * 0.12 // 優雅喇叭花型朝上敞開，絕不垂頭
+            });
+          }
+        }
+      }
+
+      // =======================================================================
+      // 3. 吉野櫻花（五瓣淺碗狀朝上綻放 + 纖細金黃花絲）
+      // =======================================================================
+      else if (type === "sakura") {
+        const petalTex = createBotanicalPetalTexture({
+          stops: [
+            [0.0, "#f43f5e"],
+            [0.22, "#f9a8d4"],
+            [0.75, "#ffe4e6"],
+            [1.0, "#fff1f2"]
+          ],
+          veinColor: "#f472b6",
+          veinAlpha: 0.22
+        });
+
+        const petalMat = new THREE.MeshPhysicalMaterial({
+          map: petalTex,
+          roughness: 0.35,
+          transmission: 0.22,
+          thickness: 0.18,
+          side: THREE.DoubleSide
+        });
+
+        const sakuraPetalGeo = createUprightCuppedPetal({
+          width: 0.56,
+          length: 0.78,
+          powerWidth: 0.72,
+          baseWidthRatio: 0.11,
+          cupDepth: 0.09,
+          upwardCurve: 0.1,
+          tipNotch: 0.11
+        });
+
+        const filMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.35 });
+        const antherMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.45 });
+
+        // 一朵主花 + 兩朵側伴花，全部優雅朝上綻放
+        const blossoms = [
+          { pos: [0, 0.06, 0.02], rot: [0.12, 0, 0], scale: 1.05 },
+          { pos: [-0.46, -0.1, 0.12], rot: [0.18, -0.45, 0.18], scale: 0.74 },
+          { pos: [0.44, -0.08, 0.1], rot: [0.16, 0.48, -0.18], scale: 0.78 }
+        ];
+
+        blossoms.forEach((b) => {
+          const bGroup = new THREE.Group();
+          bGroup.position.set(...b.pos);
+          bGroup.rotation.set(...b.rot);
+          bGroup.scale.setScalar(b.scale);
+          headGroup.add(bGroup);
+
+          const core = registerPart(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), coreMat), "center");
+          core.position.y = 0.08;
+          bGroup.add(core);
+
+          for (let s = 0; s < 20; s++) {
+            const ang = (s / 20) * Math.PI * 2;
+            const tilt = 0.22 + (s % 3) * 0.15;
+            const fil = registerPart(new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.36, 6), filMat), "center");
+            fil.position.set(Math.cos(ang) * 0.06, 0.22, Math.sin(ang) * 0.06);
+            fil.rotation.z = -Math.cos(ang) * tilt;
+            fil.rotation.x = Math.sin(ang) * tilt;
+            bGroup.add(fil);
+
+            const tip = registerPart(new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), antherMat), "center");
+            tip.position.set(
+              Math.cos(ang) * (0.06 + Math.sin(tilt) * 0.18),
+              0.22 + Math.cos(tilt) * 0.18,
+              Math.sin(ang) * (0.06 + Math.sin(tilt) * 0.18)
+            );
+            bGroup.add(tip);
+          }
+
+          for (let i = 0; i < 5; i++) {
+            const angle = (i / 5) * Math.PI * 2;
+            const pivot = new THREE.Group();
+            pivot.position.set(Math.cos(angle) * 0.1, 0.07, Math.sin(angle) * 0.1);
+            pivot.rotation.y = -angle + Math.PI / 2;
+            bGroup.add(pivot);
+
+            const petal = registerPart(new THREE.Mesh(sakuraPetalGeo, petalMat), "petal");
+            pivot.add(petal);
+
+            animatedPetals.push({
+              mesh: petal,
+              closedTilt: 0.15,
+              openTilt: 0.92 // 淺碗狀優雅盛開，花瓣微翹向上
+            });
+          }
+        });
+      }
+
+      // =======================================================================
+      // 4. 荷蘭鬱金香（絲緞酒杯花型）
+      // =======================================================================
+      else if (type === "tulip") {
+        const pistilMat = new THREE.MeshStandardMaterial({ color: 0xd9f99d, roughness: 0.42 });
+        const pistil = registerPart(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.46, 14), pistilMat), "center");
+        pistil.position.y = 0.34;
+        headGroup.add(pistil);
+
+        const antherMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.4 });
+        for (let s = 0; s < 6; s++) {
+          const ang = (s / 6) * Math.PI * 2;
+          const anther = registerPart(new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.14, 8, 10), antherMat), "center");
+          anther.position.set(Math.cos(ang) * 0.105, 0.36, Math.sin(ang) * 0.105);
+          headGroup.add(anther);
+        }
+
+        const petalTex = createBotanicalPetalTexture({
+          stops: [
+            [0.0, "#fde047"],
+            [0.24, "#fb7185"],
+            [0.68, "#e11d48"],
+            [1.0, "#be123c"]
+          ],
+          veinColor: "#ffe4e6",
+          veinAlpha: 0.15
+        });
+
+        const petalMat = new THREE.MeshPhysicalMaterial({
+          map: petalTex,
+          roughness: 0.32,
+          sheen: 0.65,
+          sheenRoughness: 0.35,
+          sheenColor: new THREE.Color(0xfff1f2),
+          side: THREE.DoubleSide
+        });
+
+        const tulipPetalGeo = createUprightCuppedPetal({
+          width: 0.56,
+          length: 1.0,
+          powerWidth: 0.62,
+          baseWidthRatio: 0.24,
+          cupDepth: 0.22,
+          upwardCurve: 0.14
+        });
+
+        for (let layer = 0; layer < 2; layer++) {
+          for (let i = 0; i < 3; i++) {
+            const angle = (i / 3) * Math.PI * 2 + layer * (Math.PI / 3);
+            const r = 0.12 + layer * 0.045;
+            const pivot = new THREE.Group();
+            pivot.position.set(Math.cos(angle) * r, 0.06, Math.sin(angle) * r);
+            pivot.rotation.y = -angle + Math.PI / 2;
+            headGroup.add(pivot);
+
+            const petal = registerPart(new THREE.Mesh(tulipPetalGeo, petalMat), "petal");
+            pivot.add(petal);
+
+            animatedPetals.push({
+              mesh: petal,
+              closedTilt: 0.02,
+              openTilt: 0.24 + layer * 0.08
+            });
+          }
+        }
+      }
+
+      // =======================================================================
+      // 5. 向日葵（朝向陽光盛開的金黃花盤）
+      // =======================================================================
+      else if (type === "sunflower") {
+        // 微微仰望陽光 (0.28 rad)，保持明亮朝上的陽光感
+        headGroup.rotation.x = 0.28;
+
+        const diskGeo = new THREE.CylinderGeometry(0.45, 0.41, 0.13, 40);
+        const diskMat = new THREE.MeshStandardMaterial({ color: 0x2e170a, roughness: 0.88 });
+        const disk = registerPart(new THREE.Mesh(diskGeo, diskMat), "center");
+        disk.position.y = 0.08;
+        headGroup.add(disk);
+
+        const floretGeo = new THREE.SphereGeometry(0.026, 8, 8);
+        const floretMat = new THREE.MeshStandardMaterial({ color: 0xc27d23, roughness: 0.45 });
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        for (let f = 0; f < 110; f++) {
+          const r = 0.40 * Math.sqrt(f / 110);
+          const theta = f * goldenAngle;
+          const dot = registerPart(new THREE.Mesh(floretGeo, floretMat), "center");
+          dot.position.set(Math.cos(theta) * r, 0.15, Math.sin(theta) * r);
+          headGroup.add(dot);
+        }
+
+        const petalTex = createBotanicalPetalTexture({
+          stops: [
+            [0.0, "#b45309"],
+            [0.3, "#f59e0b"],
+            [0.8, "#facc15"],
+            [1.0, "#fef08a"]
+          ],
+          veinColor: "#92400e",
+          veinAlpha: 0.22
+        });
+
+        const petalMat = new THREE.MeshPhysicalMaterial({
+          map: petalTex,
+          roughness: 0.4,
+          sheen: 0.4,
+          sheenColor: new THREE.Color(0xfef9c3),
+          side: THREE.DoubleSide
+        });
+
+        const sunPetalGeo = createUprightCuppedPetal({
+          width: 0.25,
+          length: 0.82,
+          powerWidth: 0.56,
+          baseWidthRatio: 0.2,
+          cupDepth: 0.05,
+          upwardCurve: 0.08
+        });
+
+        for (let layer = 0; layer < 2; layer++) {
+          const count = 20;
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2 + layer * 0.16;
+            const pivot = new THREE.Group();
+            pivot.position.set(Math.cos(angle) * 0.40, 0.08 - layer * 0.02, Math.sin(angle) * 0.40);
+            pivot.rotation.y = -angle + Math.PI / 2;
+            headGroup.add(pivot);
+
+            const petal = registerPart(new THREE.Mesh(sunPetalGeo, petalMat), "petal");
+            pivot.add(petal);
+
+            animatedPetals.push({
+              mesh: petal,
+              closedTilt: 0.2,
+              openTilt: 1.25 + layer * 0.1 // 微仰向上展開成太陽花環，絕不下垂
+            });
+          }
+        }
+      }
+
+      // 設定初始開花進度（若為含苞期則停在 0.15，盛開期則從 0.1 絲滑綻放至 1.0）
+      if (stage === 2) {
+        bloomProgress = 0.12;
+        targetBloomProgress = 0.12;
+      } else {
+        bloomProgress = playBloomAnim ? 0.08 : 1.0;
+        targetBloomProgress = 1.0;
+      }
+      applyBloomAngle(bloomProgress);
+    }
+
+    function applyBloomAngle(progress) {
+      // 使用 easeOutCubic 讓花瓣綻放速度由快轉柔，充滿生命力
+      const eased = 1 - Math.pow(1 - progress, 3);
+      for (let i = 0; i < animatedPetals.length; i++) {
+        const p = animatedPetals[i];
+        p.mesh.rotation.x = p.closedTilt + (p.openTilt - p.closedTilt) * eased;
+      }
+    }
+
+    // =========================================================================
+    // 6. 植物學尋寶小遊戲（Interactive 3D Botanical Quiz Game）
+    // =========================================================================
+    const QUIZ_BANK = [
+      {
+        part: "petal",
+        question: "【第 1 題】請在 3D 花朵上點擊「負責以鮮豔色彩與香氣吸引授粉昆蟲」的構造！"
+      },
+      {
+        part: "center",
+        question: "【第 2 題】請點擊位於花朵中央、負責製造花粉與受精結實的「雄蕊與雌蕊（花蕊）」！"
+      },
+      {
+        part: "sepal",
+        question: "【第 3 題】請點擊位於花冠底部、在含苞期緊密保護花蕾的「花萼（或總苞）」！"
+      },
+      {
+        part: "leaf",
+        question: "【第 4 題】請點擊植物進行光合作用、製造生長所需養分的「葉片」！"
+      },
+      {
+        part: "stem",
+        question: "【第 5 題】請點擊內部含有維管束、負責向上輸送水分與支撐花朵的「花莖」！"
+      },
+      {
+        part: "soil",
+        question: "【第 6 題】請點擊固定植株並從深處吸收水分與礦物質的「根系與栽培土壤」！"
+      }
+    ];
+
+    let isQuizMode = false;
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizLocked = false;
+
+    const anatomyCard = document.getElementById("anatomy-card");
+    const quizHud = document.getElementById("quiz-hud");
+    const quizProgressEl = document.getElementById("quiz-progress");
+    const quizScoreEl = document.getElementById("quiz-score");
+    const quizQuestionEl = document.getElementById("quiz-question");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const victoryModal = document.getElementById("victory-modal");
+
+    function startQuizGame() {
+      // 切換到盛開期確保所有器官都能被清楚點擊
+      if (currentStage !== 3) {
+        currentStage = 3;
+        document.querySelectorAll("#stage-selector .pill-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.stage) === 3);
+        });
+        buildPrettyFlower(currentFlowerKey, 3, true);
+      }
+
+      isQuizMode = true;
+      quizIndex = 0;
+      quizScore = 0;
+      quizLocked = false;
+
+      anatomyCard.classList.add("hidden");
+      floatingPin.style.display = "none";
+      victoryModal.classList.remove("active");
+      quizHud.classList.add("active");
+      updateQuizUI();
+    }
+
+    function exitQuizGame() {
+      isQuizMode = false;
+      quizHud.classList.remove("active");
+      victoryModal.classList.remove("active");
+      anatomyCard.classList.remove("hidden");
+    }
+
+    function updateQuizUI() {
+      const q = QUIZ_BANK[quizIndex];
+      quizProgressEl.textContent = `${quizIndex + 1} / ${QUIZ_BANK.length}`;
+      quizScoreEl.textContent = quizScore;
+      quizQuestionEl.textContent = q.question;
+      quizFeedbackEl.className = "quiz-feedback";
+      quizFeedbackEl.innerHTML = "<span>💡 提示：拖曳旋轉 3D 視角，直接點擊目標部位！</span>";
+    }
+
+    function handleQuizAnswer(clickedPartType, hitPoint) {
+      if (quizLocked) return;
+      const target = QUIZ_BANK[quizIndex];
+      const partName = FLOWER_DB[currentFlowerKey].parts[clickedPartType]?.title.split("（")[0] || clickedPartType;
+
+      if (clickedPartType === target.part) {
+        quizLocked = true;
+        quizScore += 10;
+        quizScoreEl.textContent = quizScore;
+        quizFeedbackEl.className = "quiz-feedback correct";
+        quizFeedbackEl.innerHTML = `<span class="material-symbols-outlined">check_circle</span><span>答對了！這正是「${partName}」(+10 分)</span>`;
+
+        floatingPin.textContent = `✔ ${partName}`;
+        floatingPin.style.display = "block";
+        selectedMarker = hitPoint.clone();
+
+        setTimeout(() => {
+          quizLocked = false;
+          floatingPin.style.display = "none";
+          if (quizIndex + 1 < QUIZ_BANK.length) {
+            quizIndex++;
+            updateQuizUI();
+          } else {
+            finishQuizGame();
+          }
+        }, 1250);
+      } else {
+        quizFeedbackEl.className = "quiz-feedback wrong";
+        quizFeedbackEl.innerHTML = `<span class="material-symbols-outlined">close</span><span>這是「${partName}」喔，再找找看！</span>`;
+      }
+    }
+
+    function finishQuizGame() {
+      isQuizMode = false;
+      quizHud.classList.remove("active");
+      document.getElementById("final-quiz-score").textContent = quizScore;
+      document.getElementById("victory-summary").textContent = `你已在「${FLOWER_DB[currentFlowerKey].name}」3D 模型上完成全部植物構造辨識！`;
+
+      document.getElementById("victory-svg-holder").innerHTML = `
+        <svg class="win-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="win-circle" cx="50" cy="50" r="44" />
+          <path class="win-check" d="M30 52 L44 66 L72 36" />
+        </svg>
+      `;
+      victoryModal.classList.add("active");
+    }
+
+    document.getElementById("start-quiz-btn").addEventListener("click", startQuizGame);
+    document.getElementById("exit-quiz-btn").addEventListener("click", exitQuizGame);
+    document.getElementById("play-again-btn").addEventListener("click", startQuizGame);
+    document.getElementById("back-explore-btn").addEventListener("click", exitQuizGame);
+
+    document.getElementById("skip-question-btn").addEventListener("click", () => {
+      if (quizIndex + 1 < QUIZ_BANK.length) {
+        quizIndex++;
+        updateQuizUI();
+      } else {
+        finishQuizGame();
+      }
+    });
+
+    // =========================================================================
+    // 7. 自由探索模式 UI 與 3D 點擊追蹤
+    // =========================================================================
+    function updateSpeciesSidebar(type) {
+      const data = FLOWER_DB[type];
+      document.getElementById("species-family").textContent = data.family;
+      document.getElementById("species-name").textContent = data.name;
+      document.getElementById("species-latin").textContent = data.latin;
+      document.getElementById("species-intro").textContent = data.intro;
+
+      document.getElementById("care-grid").innerHTML = data.care
+        .map(
+          (item) => `
+          <div class="care-item">
+            <span class="material-symbols-outlined">${item.icon}</span>
+            <div>
+              <div class="care-item-title">${item.title}</div>
+              <div class="care-item-text">${item.text}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    const floatingPin = document.getElementById("floating-pin");
+
+    function showAnatomyDetail(partType, hitPoint) {
+      const partInfo = FLOWER_DB[currentFlowerKey].parts[partType];
+      if (!partInfo) return;
+
+      document.getElementById("part-name").textContent = partInfo.title;
+      document.getElementById("part-sub").textContent = partInfo.sub;
+      document.getElementById("part-desc").textContent = partInfo.desc;
+      document.getElementById("part-tip").textContent = `💡 ${partInfo.tip}`;
+      anatomyCard.classList.remove("hidden");
+
+      floatingPin.textContent = partInfo.title.split("（")[0];
+      floatingPin.style.display = "block";
+      selectedMarker = hitPoint.clone();
+    }
+
+    document.getElementById("close-anatomy").addEventListener("click", () => {
+      anatomyCard.classList.add("hidden");
+      floatingPin.style.display = "none";
+      selectedMarker = null;
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+
+      if (hits.length > 0) {
+        const hit = hits[0];
+        if (selectedMesh && selectedMesh.material && selectedMesh.material.emissive) {
+          selectedMesh.material.emissive.setHex(0x000000);
+        }
+        selectedMesh = hit.object;
+        if (selectedMesh.material && selectedMesh.material.emissive) {
+          selectedMesh.material.emissive.setHex(0x3a2d0a);
+        }
+
+        if (isQuizMode) {
+          handleQuizAnswer(hit.object.userData.partType, hit.point);
+        } else {
+          showAnatomyDetail(hit.object.userData.partType, hit.point);
+        }
+      }
+    });
+
+    document.querySelectorAll("#flower-selector .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#flower-selector .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFlowerKey = btn.dataset.flower;
+        updateSpeciesSidebar(currentFlowerKey);
+        buildPrettyFlower(currentFlowerKey, currentStage, true);
+      });
+    });
+
+    document.querySelectorAll("#stage-selector .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#stage-selector .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStage = Number(btn.dataset.stage);
+        buildPrettyFlower(currentFlowerKey, currentStage, true);
+      });
+    });
+
+    document.getElementById("replay-bloom-btn").addEventListener("click", () => {
+      if (currentStage !== 3) {
+        currentStage = 3;
+        document.querySelectorAll("#stage-selector .pill-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.stage) === 3);
+        });
+      }
+      buildPrettyFlower(currentFlowerKey, 3, true);
+    });
+
+    const autoRotateBtn = document.getElementById("auto-rotate-btn");
+    autoRotateBtn.addEventListener("click", () => {
+      controls.autoRotate = !controls.autoRotate;
+      autoRotateBtn.classList.toggle("active", controls.autoRotate);
+      autoRotateBtn.querySelector("span:last-child").textContent = controls.autoRotate
+        ? "自動旋轉：開啟"
+        : "自動旋轉：關閉";
+    });
+
+    // =========================================================================
+    // 8. 氛圍金粉微光粒子與高畫質渲染迴圈（包含平滑開花動態）
+    // =========================================================================
+    const pollenCount = 50;
+    const pollenGeo = new THREE.BufferGeometry();
+    const pollenPositions = new Float32Array(pollenCount * 3);
+    for (let i = 0; i < pollenCount; i++) {
+      pollenPositions[i * 3] = (Math.random() - 0.5) * 6.5;
+      pollenPositions[i * 3 + 1] = Math.random() * 4.8 + 0.4;
+      pollenPositions[i * 3 + 2] = (Math.random() - 0.5) * 6.5;
+    }
+    pollenGeo.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
+    const pollenMat = new THREE.PointsMaterial({
+      color: 0xebd082,
+      size: 0.042,
+      transparent: true,
+      opacity: 0.6
+    });
+    const pollenParticles = new THREE.Points(pollenGeo, pollenMat);
+    scene.add(pollenParticles);
+
+    updateSpeciesSidebar(currentFlowerKey);
+    buildPrettyFlower(currentFlowerKey, currentStage, true);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const projectedVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const t = clock.elapsedTime;
+
+      // 平滑驅動花瓣從花蕾優雅向上綻放
+      if (bloomProgress < targetBloomProgress) {
+        bloomProgress = Math.min(targetBloomProgress, bloomProgress + dt * 0.58);
+        applyBloomAngle(bloomProgress);
+      }
+
+      // 極輕柔微風呼吸律動（不影響花冠端正向上姿態）
+      plantRoot.rotation.z = Math.sin(t * 1.15) * 0.014;
+      pollenParticles.rotation.y = t * 0.035;
+
+      if (selectedMarker && floatingPin.style.display === "block") {
+        projectedVec.copy(selectedMarker).project(camera);
+        const screenX = (projectedVec.x * 0.5 + 0.5) * window.innerWidth;
+        const screenY = (-projectedVec.y * 0.5 + 0.5) * window.innerHeight;
+        floatingPin.style.left = `${screenX}px`;
+        floatingPin.style.top = `${screenY}px`;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
